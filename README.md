@@ -1,3 +1,5 @@
+![Pkl Playground](assets/og-image.png)
+
 # Pkl Playground
 
 Browser playground that emulates real-time interpretation of Apple Pkl configuration.
