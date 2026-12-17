@@ -1,6 +1,6 @@
 # Pkl Playground
 
-Browser proof of concept that emulates real-time interpretation of Apple Pkl configuration.
+Browser playground that emulates real-time interpretation of Apple Pkl configuration.
 
 Edit `bird.pkl` in the page and see live generated JSON, YAML, Property List, and Java properties output. Includes Copy Pkl, Download Pkl, output copy/download, reset, parse errors, and embedded language tests.
 
