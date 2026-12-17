@@ -76,6 +76,8 @@
     background:transparent; color:var(--code-ink); border:1px solid var(--panel-line); font-size:13px;
   }
   .statusbar button:hover{border-color:var(--code-dim)}
+  .statusbar button.confirm{background:#c62828; border-color:#c62828; color:#ffffff; font-weight:700}
+  .statusbar button.confirm:hover{background:#a51f1f; border-color:#a51f1f}
 
   .error-box{
     display:none; margin-top:12px; padding:12px 14px; border-radius:var(--radius);
@@ -162,7 +164,7 @@
           <span class="spacer"></span>
           <button type="button" id="copyPklBtn" aria-live="polite">Copy Pkl</button>
           <button type="button" id="downloadPklBtn">Download Pkl</button>
-          <button type="button" id="resetBtn">Reset</button>
+          <button type="button" id="resetBtn" aria-label="Reset to bird.pkl default" aria-live="polite">Reset</button>
         </div>
       </div>
 
@@ -387,6 +389,7 @@ function evaluate() {
 
 var debounce = null;
 editor.addEventListener("input", function () {
+  cancelResetConfirm();
   syncEditorChrome();
   clearTimeout(debounce);
   debounce = setTimeout(evaluate, 120);
@@ -443,10 +446,44 @@ function selectFormat(id, focus) {
   showOutput();
 }
 
-document.getElementById("resetBtn").addEventListener("click", function () {
+var resetBtn = document.getElementById("resetBtn");
+var resetConfirming = false;
+var resetConfirmTimer = null;
+function cancelResetConfirm() {
+  if (!resetConfirming) return;
+  resetConfirming = false;
+  clearTimeout(resetConfirmTimer);
+  resetConfirmTimer = null;
+  resetBtn.textContent = "Reset";
+  resetBtn.classList.remove("confirm");
+  resetBtn.setAttribute("aria-label", "Reset to bird.pkl default");
+  resetBtn.removeAttribute("aria-pressed");
+}
+resetBtn.addEventListener("click", function () {
+  if (!resetConfirming) {
+    resetConfirming = true;
+    resetBtn.textContent = "Confirm?";
+    resetBtn.classList.add("confirm");
+    resetBtn.setAttribute("aria-label", "Confirm reset to bird.pkl default");
+    resetBtn.setAttribute("aria-pressed", "true");
+    clearTimeout(resetConfirmTimer);
+    resetConfirmTimer = setTimeout(cancelResetConfirm, 4000);
+    return;
+  }
+  cancelResetConfirm();
   editor.value = DEFAULT_SOURCE;
   evaluate();
   editor.focus();
+});
+document.addEventListener("click", function (e) {
+  if (resetConfirming && e.target !== resetBtn && !resetBtn.contains(e.target))
+    cancelResetConfirm();
+});
+document.addEventListener("keydown", function (e) {
+  if (resetConfirming && e.key === "Escape") {
+    cancelResetConfirm();
+    resetBtn.focus();
+  }
 });
 
 function copyText(text, btn, restoreLabel) {
